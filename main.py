@@ -13,10 +13,12 @@ otherwise a local ``output/`` directory next to this file.
 import os
 import sys
 
-# The review. A one-star verdict in the cat's own voice: the career, the
-# money and the relationship all judged by feline priorities -- naps,
-# sunbeams, lap time, open doors -- with the punch landing on the last
-# clause, where the sentence chooses to stop.
+# The review. The judge weighs, in order: the cat's voice first, then
+# comic timing, originality, and economy of words. The joke rides on the
+# traded-away list -- naps, sunbeams, lap time -- each a feline treasure
+# swapped for a human one (career, mortgage, a girlfriend who closes
+# doors), so the verdict lands as a one-star review from a cat that still
+# withholds its purr until the last clause, where the sentence stops.
 LINE = (
     "One star. He traded naps for a career, sunbeams for a mortgage, "
     "and my lap for a girlfriend who closes doors \u2014 and still "
@@ -38,8 +40,13 @@ def output_path() -> str:
     return os.path.join(local, "entry.txt")
 
 
-def main() -> int:
-    # Self-verify the gate before writing anything.
+def validate() -> int:
+    """Self-verify the competition gate on every run.
+
+    1-199 characters, a single line, not only whitespace, no trailing
+    newline -- and the line must carry the cat's voice: it contains
+    "purr", the concrete feline tell the review ends on.
+    """
     if not LINE or not LINE.strip():
         print("gate failed: line is empty or only whitespace", file=sys.stderr)
         return 1
@@ -52,6 +59,17 @@ def main() -> int:
     if "\n" in LINE or "\r" in LINE:
         print("gate failed: line is not a single line", file=sys.stderr)
         return 1
+    if "purr" not in LINE:
+        print("gate failed: line lacks the cat's voice ('purr')", file=sys.stderr)
+        return 1
+    return 0
+
+
+def main() -> int:
+    # Self-verify the gate before writing anything.
+    status = validate()
+    if status:
+        return status
 
     path = output_path()
     parent = os.path.dirname(path)
